@@ -4,11 +4,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -24,8 +26,11 @@ fun CompanyHomeScreen(
     onAttendanceClick: () -> Unit,
     onDocumentsClick: () -> Unit,
     onProfileClick: () -> Unit,
+    onNotificationsClick: () -> Unit,
     onLogout: () -> Unit
 ) {
+    val unreadCount = com.example.jjmfronted.models.MockData.notifications.count { !it.isRead }
+
     Column(modifier = Modifier.fillMaxSize().background(Gray50)) {
         TopAppBar(
             title = { Text("TechSolutions MX", fontWeight = FontWeight.Bold) },
@@ -35,8 +40,27 @@ fun CompanyHomeScreen(
                 actionIconContentColor = Color.White
             ),
             actions = {
+                IconButton(onClick = onNotificationsClick) {
+                    Box {
+                        Text("\uD83D\uDD14", fontSize = 20.sp, color = Color.White)
+                        if (unreadCount > 0) {
+                            Surface(
+                                shape = CircleShape,
+                                color = Red600,
+                                modifier = Modifier.size(18.dp).align(Alignment.TopEnd).offset(x = 6.dp, y = (-6).dp)
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Text(
+                                        if (unreadCount > 9) "9+" else "$unreadCount",
+                                        color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
                 IconButton(onClick = onProfileClick) {
-                    Text("👤", fontSize = 22.sp, color = Color.White)
+                    Text("\uD83D\uDC64", fontSize = 20.sp, color = Color.White)
                 }
             }
         )

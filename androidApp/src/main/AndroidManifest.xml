@@ -2,6 +2,19 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
+    <!-- Permiso para mostrar notificaciones en Android 13+ (API 33+).
+         Es necesario para que el Worker pueda notificar al usuario
+         sobre nuevas vacantes. El usuario debe concederlo en tiempo
+         de ejecuci�n. Sin este permiso, las notificaciones no se
+         mostrar�n pero la aplicaci�n no fallar�. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- Permiso para mostrar el mapa en modo hardware -->
+    <uses-feature android:name="android.hardware.location" android:required="false" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
 
     <application
         android:allowBackup="true"

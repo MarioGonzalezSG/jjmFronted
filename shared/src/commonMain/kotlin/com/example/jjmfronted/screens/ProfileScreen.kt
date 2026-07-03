@@ -16,16 +16,20 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.jjmfronted.models.User
+import com.example.jjmfronted.models.UserRole
 import com.example.jjmfronted.ui.theme.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileScreen(
-    user: User,
+    user: User?,
     onBack: () -> Unit,
     onLogout: () -> Unit
 ) {
     var showLogoutDialog by remember { mutableStateOf(false) }
+    val displayName = user?.name ?: "Usuario"
+    val displayEmail = user?.email ?: "correo@ejemplo.com"
+    val initials = displayName.take(2).uppercase()
 
     Column(modifier = Modifier.fillMaxSize().background(Gray50)) {
         TopAppBar(
@@ -51,7 +55,7 @@ fun ProfileScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    user.name.take(2).uppercase(),
+                    initials,
                     fontSize = 34.sp,
                     fontWeight = FontWeight.Bold,
                     color = Blue800
@@ -59,8 +63,8 @@ fun ProfileScreen(
             }
 
             Spacer(modifier = Modifier.height(16.dp))
-            Text(user.name, style = MaterialTheme.typography.headlineMedium, color = Gray900)
-            Text(user.email, color = Gray600, fontSize = 14.sp)
+            Text(displayName, style = MaterialTheme.typography.headlineMedium, color = Gray900)
+            Text(displayEmail, color = Gray600, fontSize = 14.sp)
 
             Spacer(modifier = Modifier.height(24.dp))
 
@@ -71,13 +75,16 @@ fun ProfileScreen(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(20.dp)) {
-                    ProfileInfoItem("@", "Correo", user.email)
-                    Divider(color = Gray200, modifier = Modifier.padding(vertical = 12.dp))
-                    ProfileInfoItem("👤", "Nombre", user.name)
-                    Divider(color = Gray200, modifier = Modifier.padding(vertical = 12.dp))
-                    ProfileInfoItem("#", "ID", "${user.id}")
-                    Divider(color = Gray200, modifier = Modifier.padding(vertical = 12.dp))
-                    ProfileInfoItem("🎓", "Rol", "Estudiante")
+                    if (user != null) {
+                        ProfileInfoItem("@", "Correo", user.email)
+                        Divider(color = Gray200, modifier = Modifier.padding(vertical = 12.dp))
+                        ProfileInfoItem("\uD83D\uDC64", "Nombre", user.name)
+                        Divider(color = Gray200, modifier = Modifier.padding(vertical = 12.dp))
+                        ProfileInfoItem("#", "ID", "${user.id}")
+                        Divider(color = Gray200, modifier = Modifier.padding(vertical = 12.dp))
+                        ProfileInfoItem("\uD83C\uDF93", "Rol",
+                            UserRole.fromBackendRole(user.role).displayName)
+                    }
                 }
             }
 

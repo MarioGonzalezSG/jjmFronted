@@ -5,26 +5,34 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.jjmfronted.maps.MapViewComposable
 import com.example.jjmfronted.models.MockData
 import com.example.jjmfronted.models.MockCompany
+import com.example.jjmfronted.models.MockVacancy
 import com.example.jjmfronted.ui.theme.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MapScreen(onBack: () -> Unit) {
+fun MapScreen(
+    onBack: () -> Unit,
+    onVacancyClick: (MockVacancy) -> Unit
+) {
     var selectedCompany by remember { mutableStateOf<MockCompany?>(null) }
+    var showVacancies by remember { mutableStateOf(false) }
+
+    val companyVacancies = selectedCompany?.let { company ->
+        MockData.vacancies.filter { it.companyId == company.id && it.isActive }
+    } ?: emptyList()
 
     Column(modifier = Modifier.fillMaxSize().background(Gray50)) {
         TopAppBar(
@@ -41,52 +49,96 @@ fun MapScreen(onBack: () -> Unit) {
             )
         )
 
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
-                .background(Blue50)
-                .padding(16.dp)
-        ) {
-            Column(modifier = Modifier.fillMaxSize()) {
+        Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
+            MapViewComposable(
+                companies = MockData.companies,
+                selectedCompany = selectedCompany,
+                onCompanyClick = { company ->
+                    selectedCompany = company
+                    showVacancies = false
+                },
+                modifier = Modifier.fillMaxSize()
+            )
+
+            // Indicador de n�mero de empresas en el mapa
+            Surface(
+                shape = RoundedCornerShape(20.dp),
+                color = Color.White.copy(alpha = 0.9f),
+                shadowElevation = 4.dp,
+                modifier = Modifier.padding(12.dp).align(Alignment.TopStart)
+            ) {
                 Text(
-                    "📍 Mapa interactivo",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = Blue800,
-                    modifier = Modifier.padding(bottom = 8.dp)
+                    "${MockData.companies.size} empresas en Tulancingo",
+                    color = Gray900,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                 )
+            }
+        }
 
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = Color.White,
-                    shadowElevation = 4.dp,
-                    modifier = Modifier.fillMaxWidth().weight(1f)
-                ) {
-                    Box(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+        // Panel inferior con info de la empresa seleccionada
+        if (selectedCompany != null && !showVacancies) {
+            CompanyInfoPanel(
+                company = selectedCompany!!,
+                vacancyCount = companyVacancies.size,
+                onClose = { selectedCompany = null },
+                onViewVacancies = { showVacancies = true }
+            )
+        }
+
+        // Lista de vacantes de la empresa seleccionada
+        if (showVacancies && selectedCompany != null) {
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 300.dp),
+                color = Color.White,
+                shadowElevation = 8.dp
+            ) {
+                Column {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
                         Text(
-                            "Aquí se mostraría el mapa con las ubicaciones de las empresas.\n\nActualmente hay ${MockData.companies.size} empresas registradas.",
-                            color = Gray600,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.align(Alignment.Center)
+                            "Vacantes de ${selectedCompany!!.name}",
+                            fontWeight = FontWeight.SemiBold,
+                            color = Gray900,
+                            modifier = Modifier.weight(1f)
                         )
-
-                        Column(
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
-                            modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+                        TextButton(onClick = { showVacancies = false }) {
+                            Text("Volver", color = Blue700)
+                        }
+                    }
+                    if (companyVacancies.isEmpty()) {
+                        Text(
+                            "No hay vacantes disponibles",
+                            color = Gray600,
+                            modifier = Modifier.padding(16.dp),
+                            fontSize = 13.sp
+                        )
+                    } else {
+                        LazyColumn(
+                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            MockData.companies.forEach { company ->
-                                Row(
-                                    modifier = Modifier.fillMaxWidth().clickable { selectedCompany = company },
-                                    verticalAlignment = Alignment.CenterVertically
+                            items(companyVacancies) { vacancy ->
+                                Card(
+                                    shape = RoundedCornerShape(12.dp),
+                                    colors = CardDefaults.cardColors(containerColor = Gray50),
+                                    modifier = Modifier.fillMaxWidth().clickable { onVacancyClick(vacancy) }
                                 ) {
-                                    Box(
-                                        modifier = Modifier.size(32.dp).clip(CircleShape).background(Blue800),
-                                        contentAlignment = Alignment.Center
+                                    Row(
+                                        modifier = Modifier.padding(12.dp),
+                                        verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        Text("${company.id}", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(vacancy.title, fontWeight = FontWeight.Medium, color = Gray900, fontSize = 14.sp)
+                                            Text(vacancy.area, color = Gray600, fontSize = 12.sp)
+                                        }
+                                        Text("\u27A1", fontSize = 16.sp, color = Blue700)
                                     }
-                                    Spacer(modifier = Modifier.width(10.dp))
-                                    Text(company.name, fontSize = 13.sp, color = Gray900)
                                 }
                             }
                         }
@@ -94,40 +146,48 @@ fun MapScreen(onBack: () -> Unit) {
                 }
             }
         }
+    }
+}
 
-        selectedCompany?.let { company ->
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                color = Color.White,
-                shadowElevation = 8.dp
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(company.name, fontWeight = FontWeight.Bold, color = Gray900, modifier = Modifier.weight(1f))
-                        IconButton(onClick = { selectedCompany = null }) {
-                            Text("✕", fontSize = 18.sp, color = Gray900)
-                        }
-                    }
-                    Spacer(modifier = Modifier.height(4.dp))
+@Composable
+private fun CompanyInfoPanel(
+    company: MockCompany,
+    vacancyCount: Int,
+    onClose: () -> Unit,
+    onViewVacancies: () -> Unit
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        color = Color.White,
+        shadowElevation = 8.dp
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(company.name, fontWeight = FontWeight.Bold, color = Gray900, fontSize = 16.sp)
                     Text(company.industry, color = Blue700, fontSize = 13.sp)
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("📍", fontSize = 14.sp)
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(company.location, color = Gray600, fontSize = 12.sp)
-                    }
+                }
+                IconButton(onClick = onClose) {
+                    Text("\u2715", fontSize = 18.sp, color = Gray900)
                 }
             }
-        } ?: Surface(
-            modifier = Modifier.fillMaxWidth(),
-            color = Blue800
-        ) {
-            Text(
-                "Selecciona una empresa para ver detalles",
-                color = Color.White.copy(alpha = 0.7f),
-                modifier = Modifier.padding(16.dp),
-                fontSize = 13.sp,
-                textAlign = TextAlign.Center
-            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("\uD83D\uDCCD", fontSize = 14.sp)
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(company.location, color = Gray600, fontSize = 12.sp)
+            }
+            Spacer(modifier = Modifier.height(2.dp))
+            Text(company.description, color = Gray600, fontSize = 12.sp)
+            Spacer(modifier = Modifier.height(12.dp))
+            Button(
+                onClick = onViewVacancies,
+                modifier = Modifier.fillMaxWidth().height(40.dp),
+                shape = RoundedCornerShape(10.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Blue800)
+            ) {
+                Text("\uD83D\uDCBC $vacancyCount vacante(s) disponible(s)", fontSize = 13.sp)
+            }
         }
     }
 }

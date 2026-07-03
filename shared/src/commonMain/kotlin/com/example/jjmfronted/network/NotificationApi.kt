@@ -1,0 +1,73 @@
+package com.example.jjmfronted.network
+
+import com.example.jjmfronted.models.AppNotification
+import io.ktor.client.*
+import io.ktor.client.call.*
+import io.ktor.client.plugins.contentnegotiation.*
+import io.ktor.client.request.*
+import io.ktor.http.*
+import io.ktor.serialization.kotlinx.json.*
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class CreateNotificationRequest(
+    val userId: Int,
+    val title: String,
+    val message: String,
+    val type: String = "SYSTEM",
+    val relatedId: Int? = null
+)
+
+object NotificationApi {
+
+    private const val BASE_URL = "https://jjmbackend-production.up.railway.app"
+
+    private val client = HttpClient {
+        install(ContentNegotiation) {
+            json()
+        }
+    }
+
+    suspend fun getNotifications(userId: Int): Result<List<AppNotification>> {
+        return runCatching {
+            val response = client.get("$BASE_URL/notifications") {
+                parameter("userId", userId)
+            }
+            response.body<List<AppNotification>>()
+        }
+    }
+
+    suspend fun getUnreadCount(userId: Int): Result<Int> {
+        return runCatching {
+            val response = client.get("$BASE_URL/notifications/unread-count") {
+                parameter("userId", userId)
+            }
+            val body = response.body<Map<String, Int>>()
+            body["count"] ?: 0
+        }
+    }
+
+    suspend fun markAsRead(notificationId: Int): Result<Unit> {
+        return runCatching {
+            client.put("$BASE_URL/notifications/$notificationId/read")
+        }
+    }
+
+    suspend fun markAllAsRead(userId: Int): Result<Unit> {
+        return runCatching {
+            client.put("$BASE_URL/notifications/read-all") {
+                parameter("userId", userId)
+            }
+        }
+    }
+
+    suspend fun createNotification(request: CreateNotificationRequest): Result<AppNotification> {
+        return runCatching {
+            val response = client.post("$BASE_URL/notifications") {
+                contentType(ContentType.Application.Json)
+                setBody(request)
+            }
+            response.body<AppNotification>()
+        }
+    }
+}

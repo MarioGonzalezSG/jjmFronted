@@ -39,6 +39,7 @@ kotlin {
         androidMain.dependencies {
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.ktor.client.okhttp)
+            implementation(libs.osmdroid.android)
         }
         commonMain.dependencies {
             implementation(libs.compose.runtime)

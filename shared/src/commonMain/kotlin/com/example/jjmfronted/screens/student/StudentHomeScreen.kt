@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -31,10 +32,12 @@ fun StudentHomeScreen(
     onDocumentsClick: () -> Unit,
     onMapClick: () -> Unit,
     onProfileClick: () -> Unit,
+    onNotificationsClick: () -> Unit,
     onLogout: () -> Unit
 ) {
     var selectedTab by remember { mutableIntStateOf(0) }
     val vacancies = MockData.vacancies.filter { it.isActive }
+    val unreadCount = MockData.notifications.count { !it.isRead }
 
     Scaffold(
         topBar = {
@@ -46,8 +49,29 @@ fun StudentHomeScreen(
                     actionIconContentColor = Color.White
                 ),
                 actions = {
+                    IconButton(onClick = onNotificationsClick) {
+                        Box {
+                            Text("\uD83D\uDD14", fontSize = 20.sp, color = Color.White)
+                            if (unreadCount > 0) {
+                                Surface(
+                                    shape = CircleShape,
+                                    color = Red600,
+                                    modifier = Modifier.size(18.dp).align(Alignment.TopEnd).offset(x = 6.dp, y = (-6).dp)
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Text(
+                                            if (unreadCount > 9) "9+" else "$unreadCount",
+                                            color = Color.White,
+                                            fontSize = 9.sp,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
                     IconButton(onClick = onProfileClick) {
-                        Text("👤", fontSize = 22.sp, color = Color.White)
+                        Text("\uD83D\uDC64", fontSize = 20.sp, color = Color.White)
                     }
                 }
             )
@@ -57,28 +81,28 @@ fun StudentHomeScreen(
                 NavigationBarItem(
                     selected = selectedTab == 0,
                     onClick = { selectedTab = 0 },
-                    icon = { Text("🏠", fontSize = 16.sp) },
+                    icon = { Text("\uD83C\uDFE0", fontSize = 16.sp) },
                     label = { Text("Vacantes") },
                     colors = NavigationBarItemDefaults.colors(selectedIconColor = Blue800, selectedTextColor = Blue800)
                 )
                 NavigationBarItem(
                     selected = selectedTab == 1,
                     onClick = { onApplicationsClick(); selectedTab = 1 },
-                    icon = { Text("📄", fontSize = 16.sp) },
+                    icon = { Text("\uD83D\uDCCB", fontSize = 16.sp) },
                     label = { Text("Solicitudes") },
                     colors = NavigationBarItemDefaults.colors(selectedIconColor = Blue800, selectedTextColor = Blue800)
                 )
                 NavigationBarItem(
                     selected = selectedTab == 2,
                     onClick = { onDocumentsClick(); selectedTab = 2 },
-                    icon = { Text("📤", fontSize = 16.sp) },
+                    icon = { Text("\uD83D\uDCC4", fontSize = 16.sp) },
                     label = { Text("Documentos") },
                     colors = NavigationBarItemDefaults.colors(selectedIconColor = Blue800, selectedTextColor = Blue800)
                 )
                 NavigationBarItem(
                     selected = selectedTab == 3,
                     onClick = { onMapClick(); selectedTab = 3 },
-                    icon = { Text("🗺", fontSize = 16.sp) },
+                    icon = { Text("\uD83D\uDDFA\uFE0F", fontSize = 16.sp) },
                     label = { Text("Mapa") },
                     colors = NavigationBarItemDefaults.colors(selectedIconColor = Blue800, selectedTextColor = Blue800)
                 )

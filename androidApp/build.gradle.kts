@@ -18,6 +18,11 @@ dependencies {
 
     implementation(libs.compose.uiToolingPreview)
     debugImplementation(libs.compose.uiTooling)
+
+    // WorkManager para tareas peri�dicas en segundo plano
+    // Permite ejecutar VacancyCheckWorker cada ~6 horas
+    // incluso si la aplicaci�n est� cerrada
+    implementation(libs.androidx.work.runtime.ktx)
 }
 
 android {
